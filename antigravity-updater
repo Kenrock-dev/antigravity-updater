@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Entry point for Antigravity Software Updater (GUI + CLI)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+# Ensure package import works whether invoked directly or via symlink.
+APP_ROOT = Path(__file__).resolve().parent
+if str(APP_ROOT) not in sys.path:
+    sys.path.insert(0, str(APP_ROOT))
+
+from antigravity_updater import __version__
+from antigravity_updater.checker import check_all_updates
+from antigravity_updater.updater import (
+    UpdateCancelledError,
+    close_running_app,
+    is_app_running,
+    launch_antigravity_app,
+    update_cli,
+    update_desktop_app,
+)
+
+
+def _print_progress(frac: float, msg: str) -> None:
+    pct = int(max(0.0, min(1.0, frac)) * 100)
+    print(f"\r[{pct:3d}%] {msg:<60}", end="", flush=True)
+
+
+def run_cli(args: argparse.Namespace) -> int:
+    app_st, cli_st = check_all_updates()
+
+    if args.json:
+        payload = {
+            "app": {**asdict(app_st), "update_available": app_st.update_available},
+            "cli": {**asdict(cli_st), "update_available": cli_st.update_available},
+        }
+        print(json.dumps(payload, indent=2))
+        return 10 if (app_st.update_available or cli_st.update_available) else 0
+
+    for st in (app_st, cli_st):
+        inst = st.installed_version or "not installed"
+        latest = st.latest_version or "unknown"
+        if st.error:
+            state = f"ERROR: {st.error}"
+        elif st.update_available:
+            state = f"UPDATE AVAILABLE ({inst} -> {latest})"
+        else:
+            state = f"up to date ({inst})"
+        print(f"{st.name}: {state}")
+
+    if args.check:
+        return 10 if (app_st.update_available or cli_st.update_available) else 0
+
+    do_app = args.update_app or (args.update_all and (app_st.update_available or args.force))
+    do_cli = args.update_cli or (args.update_all and (cli_st.update_available or args.force))
+
+    if not do_app and not do_cli:
+        print("Everything is already up to date. Pass --force to reinstall.")
+        if args.launch:
+            launch_antigravity_app(log=print)
+        return 0
+
+    try:
+        if do_cli:
+            print(f"\nUpdating Antigravity CLI to {cli_st.latest_version}...")
+            update_cli(cli_st, progress=_print_progress, log=lambda m: print(f"\n{m}"))
+            print()
+
+        if do_app:
+            if is_app_running():
+                print("\nClosing running Antigravity Desktop App...")
+                close_running_app(log=print)
+            print(f"\nUpdating Antigravity Desktop App to {app_st.latest_version}...")
+            update_desktop_app(app_st, progress=_print_progress, log=lambda m: print(f"\n{m}"))
+            print()
+            if args.launch:
+                launch_antigravity_app(log=print)
+    except UpdateCancelledError as exc:
+        print(f"\nCancelled: {exc}", file=sys.stderr)
+        return 130
+    except Exception as exc:  # noqa: BLE001
+        print(f"\nUpdate failed: {exc}", file=sys.stderr)
+        return 1
+
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="antigravity-updater",
+        description="Check for and install Google Antigravity updates on Pop!_OS / Linux.",
+    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check for updates in terminal (exit 10 if updates available, 0 if up to date).",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output update check results as JSON.",
+    )
+    parser.add_argument(
+        "--update-app",
+        action="store_true",
+        help="Update (or reinstall) the Antigravity Desktop App in terminal mode.",
+    )
+    parser.add_argument(
+        "--update-cli",
+        action="store_true",
+        help="Update (or reinstall) the Antigravity CLI (agy) in terminal mode.",
+    )
+    parser.add_argument(
+        "--update-all",
+        action="store_true",
+        help="Update all components that have a newer release available.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="With --update-all, reinstall even if already on the latest version.",
+    )
+    parser.add_argument(
+        "--launch",
+        action="store_true",
+        help="Launch Antigravity Desktop App after CLI update finishes.",
+    )
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    cli_mode = any(
+        (args.check, args.json, args.update_app, args.update_cli, args.update_all)
+    )
+    if cli_mode:
+        return run_cli(args)
+
+    from antigravity_updater.gui import run_gui
+
+    return run_gui()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
