@@ -1,4 +1,4 @@
-"""Download, verify, install, and launch Antigravity updates on Pop!_OS."""
+"""Download, verify, install, and launch Antigravity updates on Linux."""
 
 from __future__ import annotations
 
@@ -87,11 +87,12 @@ def launch_antigravity_app(log: Optional[LogCallback] = None) -> None:
     candidates = [
         DEFAULT_APP_BIN,
         DEFAULT_APP_DIR / "antigravity",
+        DEFAULT_APP_DIR / "antigravity-app",
     ]
     executable = next((p for p in candidates if p.exists() and os.access(p, os.X_OK)), None)
     if not executable:
         raise FileNotFoundError(
-            "Antigravity executable not found at /usr/local/bin/antigravity or /opt/antigravity/antigravity"
+            "Antigravity executable not found at /usr/local/bin/antigravity, /opt/antigravity/antigravity, or /opt/antigravity/antigravity-app"
         )
 
     if log:
@@ -166,29 +167,31 @@ def _safe_extract_tar_gz(archive: Path, dest_dir: Path) -> None:
         tf.extractall(dest_resolved)
 
 
+def _has_app_bundle(root: Path) -> bool:
+    """Return True if root contains an Antigravity executable and resources/app.asar."""
+    has_bin = (root / "antigravity").is_file() or (root / "antigravity-app").is_file()
+    return has_bin and (root / "resources" / "app.asar").is_file()
+
+
 def _locate_extracted_app_root(extract_dir: Path) -> Path:
-    """Find the directory containing the 'antigravity' executable and 'resources/app.asar'."""
-    if (extract_dir / "antigravity").is_file() and (
-        extract_dir / "resources" / "app.asar"
-    ).is_file():
+    """Find the directory containing the Antigravity executable and 'resources/app.asar'."""
+    if _has_app_bundle(extract_dir):
         return extract_dir
 
     children = [p for p in extract_dir.iterdir() if p.is_dir()]
     if len(children) == 1:
         candidate = children[0]
-        if (candidate / "antigravity").is_file() and (
-            candidate / "resources" / "app.asar"
-        ).is_file():
+        if _has_app_bundle(candidate):
             return candidate
 
     for root_dir in extract_dir.rglob("app.asar"):
         if root_dir.parent.name == "resources":
             app_root = root_dir.parent.parent
-            if (app_root / "antigravity").is_file():
+            if _has_app_bundle(app_root):
                 return app_root
 
     raise RuntimeError(
-        "Extracted archive does not contain a valid Antigravity installation (missing antigravity binary or resources/app.asar)."
+        "Extracted archive does not contain a valid Antigravity installation (missing antigravity/antigravity-app binary or resources/app.asar)."
     )
 
 

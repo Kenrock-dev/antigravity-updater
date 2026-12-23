@@ -93,7 +93,7 @@ def run_cli(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="antigravity-updater",
-        description="Check for and install Google Antigravity updates on Pop!_OS / Linux.",
+        description="Check for and install Google Antigravity updates on Linux.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Privileged installer helper for Antigravity Desktop App on Pop!_OS / Debian Linux.
+# Privileged installer helper for Antigravity Desktop App on Linux.
 # Invoked via pkexec by antigravity-updater to atomically replace /opt/antigravity.
 #
 
@@ -27,7 +27,7 @@ if [ ! -d "$STAGED_DIR" ]; then
     exit 1
 fi
 
-if [ ! -f "$STAGED_DIR/antigravity" ] || [ ! -f "$STAGED_DIR/resources/app.asar" ]; then
+if { [ ! -f "$STAGED_DIR/antigravity" ] && [ ! -f "$STAGED_DIR/antigravity-app" ]; } || [ ! -f "$STAGED_DIR/resources/app.asar" ]; then
     echo "Error: Staged directory does not look like a valid Antigravity app bundle." >&2
     exit 1
 fi
@@ -62,7 +62,15 @@ rm -rf "$NEW_STAGE"
 cp -a "$STAGED_DIR" "$NEW_STAGE"
 
 chown -R root:root "$NEW_STAGE"
-chmod 0755 "$NEW_STAGE/antigravity"
+if [ -f "$NEW_STAGE/antigravity-app" ]; then
+    chmod 0755 "$NEW_STAGE/antigravity-app"
+    if [ ! -e "$NEW_STAGE/antigravity" ]; then
+        ln -sfn antigravity-app "$NEW_STAGE/antigravity"
+    fi
+fi
+if [ -f "$NEW_STAGE/antigravity" ]; then
+    chmod 0755 "$NEW_STAGE/antigravity"
+fi
 if [ -f "$NEW_STAGE/chrome-sandbox" ]; then
     chmod 4755 "$NEW_STAGE/chrome-sandbox"
 fi

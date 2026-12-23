@@ -1,15 +1,15 @@
-# Antigravity Updater for Pop!_OS
+# Antigravity Updater for Linux
 
-A native GTK3 desktop application (with CLI support) that checks for official Google Antigravity updates on Pop!_OS / Debian / Ubuntu, displays release notes, installs updates safely, fixes the missing Antigravity launcher icon, and relaunches Antigravity.
+A native GTK3 desktop application (with CLI support) that checks for official Google Antigravity updates on Linux (Debian, Ubuntu, Linux Mint, Pop!_OS, and more), displays release notes, installs updates safely, fixes the missing Antigravity launcher icon, and relaunches Antigravity.
 
 ## Installation
 
-### Option 1: Install via `.deb` Package (Pop!_OS / Ubuntu / Debian)
+### Option 1: Install via `.deb` Package (Debian / Ubuntu / Linux Mint / Pop!_OS)
 
-Download `antigravity-updater_1.0.0_all.deb` from [Releases](https://github.com/Kenrock-dev/antigravity-updater/releases) (or build it locally with `./build-deb.sh`) and install:
+Download `antigravity-updater_1.1.0_all.deb` from [Releases](https://github.com/Kenrock-dev/antigravity-updater/releases) (or build it locally with `./build-deb.sh`) and install:
 
 ```bash
-sudo apt install ./antigravity-updater_1.0.0_all.deb
+sudo apt install ./antigravity-updater_1.1.0_all.deb
 ```
 
 ### Option 2: One-Line User Install
@@ -46,5 +46,5 @@ antigravity-updater --update-app --launch
 
 ```bash
 ./build-deb.sh
-# Outputs: dist/antigravity-updater_1.0.0_all.deb
+# Outputs: dist/antigravity-updater_1.1.0_all.deb
 ```

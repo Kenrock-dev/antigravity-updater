@@ -46,7 +46,7 @@ cat > "$APPS_DIR/antigravity-updater.desktop" <<EOF
 [Desktop Entry]
 Name=Antigravity Updater
 GenericName=Software Updater
-Comment=Check for and install Google Antigravity updates on Pop!_OS
+Comment=Check for and install Google Antigravity updates on Linux
 Exec=$BIN_DIR/antigravity-updater
 Icon=$ICON_DIR/antigravity-updater.svg
 Terminal=false

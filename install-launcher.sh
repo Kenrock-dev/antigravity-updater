@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Install Antigravity Updater into the Pop!_OS Application Launcher & ~/.local/bin.
+# Install Antigravity Updater into the Linux Application Launcher & ~/.local/bin.
 #
 
 set -euo pipefail
@@ -22,7 +22,7 @@ cat > "$APPS_DIR/antigravity-updater.desktop" <<EOF
 [Desktop Entry]
 Name=Antigravity Updater
 GenericName=Software Updater
-Comment=Check for and install Google Antigravity updates on Pop!_OS
+Comment=Check for and install Google Antigravity updates on Linux
 Exec=$BIN_DIR/antigravity-updater
 Icon=$ICON_DIR/antigravity-updater.svg
 Terminal=false
@@ -42,4 +42,4 @@ echo "Installed Antigravity Updater!"
 echo "  - App Launcher: $APPS_DIR/antigravity-updater.desktop"
 echo "  - Command:      $BIN_DIR/antigravity-updater"
 echo ""
-echo "You can now open 'Antigravity Updater' from your Pop!_OS launcher or run 'antigravity-updater'."
+echo "You can now open 'Antigravity Updater' from your application launcher or run 'antigravity-updater'."

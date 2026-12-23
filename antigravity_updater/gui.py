@@ -1,4 +1,4 @@
-"""Native GTK3 desktop GUI for Antigravity Software Updater on Pop!_OS."""
+"""Native GTK3 desktop GUI for Antigravity Software Updater on Linux."""
 
 from __future__ import annotations
 
@@ -237,7 +237,7 @@ class UpdaterWindow(Gtk.ApplicationWindow):
         header = Gtk.HeaderBar()
         header.set_show_close_button(True)
         header.set_title("Antigravity Updater")
-        header.set_subtitle(f"Pop!_OS Software Update Manager • v{__version__}")
+        header.set_subtitle(f"Linux Software Update Manager • v{__version__}")
         self.set_titlebar(header)
 
         self.check_btn = Gtk.Button(label="Check Now")

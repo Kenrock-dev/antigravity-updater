@@ -25,7 +25,7 @@ DEFAULT_APP_DIR = Path("/opt/antigravity")
 DEFAULT_APP_BIN = Path("/usr/local/bin/antigravity")
 DEFAULT_CLI_BIN = Path.home() / ".local" / "bin" / "agy"
 
-USER_AGENT = "AntigravityUpdater/1.0 (Linux; Pop!_OS)"
+USER_AGENT = "AntigravityUpdater/1.1 (Linux)"
 HTTP_TIMEOUT = 20
 
 

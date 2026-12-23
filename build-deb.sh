@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Build a Pop!_OS / Debian / Ubuntu .deb installer package for Antigravity Updater.
+# Build a Debian / Ubuntu / Linux Mint / Pop!_OS .deb installer package for Antigravity Updater.
 # Output: dist/antigravity-updater_<version>_all.deb
 #
 
@@ -53,7 +53,7 @@ cat > "$STAGE_DIR/usr/share/applications/antigravity-updater.desktop" <<'EOF'
 [Desktop Entry]
 Name=Antigravity Updater
 GenericName=Software Updater
-Comment=Check for and install Google Antigravity updates on Pop!_OS
+Comment=Check for and install Google Antigravity updates on Linux
 Exec=/usr/local/bin/antigravity-updater
 Icon=antigravity-updater
 Terminal=false
@@ -75,7 +75,7 @@ Architecture: all
 Installed-Size: $INSTALLED_SIZE_KB
 Maintainer: Kenrock-dev <https://github.com/Kenrock-dev>
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-3.0, policykit-1 | pkexec, curl, tar
-Description: Native Pop!_OS / Debian software updater for Google Antigravity
+Description: Native Linux software updater for Google Antigravity
  Checks for official Google Antigravity Desktop App and CLI (agy) updates,
  displays release notes, atomically installs updates with pkexec, extracts the
  desktop icon, and optionally relaunches Antigravity.
